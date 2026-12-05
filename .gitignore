@@ -1,0 +1,12 @@
+lean/.lake/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/figures/*.png
+__pycache__/
+*.pyc
+scripts/probe_*.py

@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ex}{\mathrm{ex}}
+\newcommand{\Stab}{\mathrm{Stab}}
+
+\title{\textbf{Breaking Offner's 17-Year Barrier for the Hypercube Edge Tur\'an Density $\pi_e(Q_3) < 21/25$ and $3$-Cube Edge-Hitting Sets $c(Q_3) > 4/25$ via an Exact $Q_4$ Dichotomy}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $c(Q_3, n)$ denote the minimum number of edges of the $n$-dimensional hypercube $Q_n$ whose removal destroys every copy of $Q_3$, and let $c(Q_3) := \lim_{n \to \infty} c(Q_3, n)/|E(Q_n)|$ denote the asymptotic edge-hitting density, so that $\pi_e(Q_3) = 1 - c(Q_3)$. Alon, Krech, and Szab\'o (2007) proved $c(Q_3) \le 1/4$ via $4$-polychromatic edge-colorings and conjectured $c(Q_3) = 1/4$. For seventeen years, the strongest lower bound has been David Offner's (2009) $c(Q_3) \ge 28{,}625 / \allowbreak 245{,}760 \approx 0.116516$ (improving $1 - (5/8)^{1/4} \approx 0.11086$ of Graham, Harary, Livingston, and Stout, 1993).
+
+We establish the first flag-algebra lower bound on $c(Q_3)$ and prove the exact rational bounds
+\begin{align*}
+  \pi_e(Q_3) &\le \frac{214{,}987{,}249}{256{,}000{,}000} = 0.83979394140625 < \frac{21}{25}, \\
+  c(Q_3) &\ge \frac{41{,}012{,}751}{256{,}000{,}000} = 0.16020605859375 > \frac{4}{25},
+\end{align*}
+improving Offner's bound by $+37.50\%$ relative and closing $32.73\%$ of the remaining gap to $1/4$. The full $143$-orbit $Q_3$ edge flag algebra already yields $c(Q_3) \ge 0.147115$ ($\pi_e(Q_3) \le 0.852885$). To bypass the $2^{32} \approx 4.29 \times 10^9$ complexity of unfiltered $Q_4$ edge colorings, we lift to an exact three-way $Q_4$ active-support dichotomy over $18$ active $Q_3$-edge orbits ($371$ of $4{,}095$ labeled $Q_3$-free subgraphs), combining full all-irrep $\Stab_{B_2}(\sigma)$-symmetrized $(2,3)$ blocks ($142$ flags across all $6$ $Q_2$-edge types) with an unordered $10$-flag $(0,2)$ block controlled off-support by Cauchy--Schwarz PSD diagonal domination ($2 Q_{ij} \le Q_{ii} + Q_{jj} \le 2\max_r Q_{rr}$). Two consequences follow unconditionally: (i)~an explicit all-$n$ non-asymptotic envelope $B_3^e(n)$ ($n \ge 4$) strictly dominating $Q_4$-averaging ($29/32$) for $n \ge 37$, $Q_5$-averaging ($9/10$) for $n \ge 40$, $Q_6$-averaging ($85/96$) for $n \ge 52$, Offner's 2009 asymptotic bound ($217{,}135/245{,}760$) for $n \ge 54$, and $21/25 = 0.84$ for $n \ge 10{,}826$; and (ii)~the higher-dimensional edge-hitting projection bound $c(Q_4) \ge \frac{1}{4} c(Q_3) > 1/25$. Our $14{,}028$-byte exact integer Cholesky certificate is verified by dual AST-audited pure-stdlib zero-float Python scripts alongside a zero-dependency Lean~4.31.0 formalization (\texttt{0 sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+For $n \ge d \ge 1$, the $n$-dimensional hypercube $Q_n$ has vertex set $\{0,1\}^n$ and $|E(Q_n)| = n 2^{n-1}$ edges joining pairs of vertices at Hamming distance~$1$. Let $\ex_e(Q_n, Q_d)$ denote the maximum number of edges in a subgraph of $Q_n$ containing no copy of the $d$-dimensional subcube $Q_d$, and equivalently let $c(Q_d, n) := |E(Q_n)| - \ex_e(Q_n, Q_d)$ denote the minimum number of edges intersecting every copy of $Q_d$ in $Q_n$. By averaging over $(n-1)$-subcubes, the edge Tur\'an density $\pi_e(Q_d) := \lim_{n \to \infty} \ex_e(Q_n, Q_d)/|E(Q_n)|$ and complementary hitting density $c(Q_d) := 1 - \pi_e(Q_d) = \lim_{n \to \infty} c(Q_d, n)/|E(Q_n)|$ exist.
+
+While the $2$-cube case $Q_2 \cong C_4$ is Erd\H{o}s's celebrated conjecture $\pi_e(C_4) = 1/2$ (currently bounded by $\pi_e(C_4) \le 0.60318$ via Baber~\cite{baber2012} and $\le 0.6068$ via Balogh--Hu--Lidick\'y--Liu~\cite{balogh2014}, with $C_6$ recently tightened in~\cite{eriksson2026c6}), the next subcube $Q_3$ was systematically formulated by Alon, Krech, and Szab\'o~\cite{alon2007} in connection with polychromatic edge-colorings~\cite{offner2008,goldwasser2018}, subcube fault-tolerance~\cite{graham1993}, and generalized hypercube Tur\'an problems~\cite{conlon2010,ozkahya2015,axenovich2022}. Alon, Krech, and Szab\'o~\cite{alon2007} proved that $Q_n$ admits a $4$-polychromatic edge-coloring for $Q_3$ (giving $c(Q_3) \le 1/4$) and conjectured that $c(Q_3) = 1/4$, i.e., $\pi_e(Q_3) = 3/4$.
+
+Progress on lower bounds for $c(Q_3)$ has remained stalled since 2009:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Direct small-cube averaging yields $c(Q_3,3)/12 = 1/12 \approx 0.08333$, $c(Q_3,4)/32 = 3/32 = 0.09375$, $c(Q_3,5)/80 = 8/80 = 1/10 = 0.10000$, and (using Offner's exact value $c(Q_3,6) = 22$) $22/192 = 11/96 \approx 0.11458$.
+  \item Graham, Harary, Livingston, and Stout~\cite{graham1993} obtained $c(Q_3) \ge 1 - (5/8)^{1/4} \approx 0.11086$.
+  \item David Offner~\cite{offner2009} proved $c(Q_3, 6) = 22$ and combined it with a recursive covering lemma to establish the 17-year standing record
+  \[
+    c(Q_3) \ge \frac{28{,}625}{245{,}760} \approx 0.11651611, \qquad \pi_e(Q_3) \le \frac{217{,}135}{245{,}760} \approx 0.88348389.
+  \]
+\end{itemize}
+Notably, Baber's seminal hypercube flag-algebra paper~\cite{baber2012} analyzed $\pi_e(C_4)$, $\pi_e(C_6)$, and the vertex densities $\pi_v(Q_3)$ and $\pi_v(C_6)$, but did not treat $\pi_e(Q_3)$. Extending the active-support dichotomy paradigm recently introduced for vertex Tur\'an densities $\pi_v(Q_3)$ and $\pi_v(Q_4)$~\cite{eriksson2026q3v,eriksson2026q4v} to edge-colored $4$-cubes, we break Offner's 2009 barrier decisively and cross the $4/25 = 0.16$ threshold.
+
+\begin{theorem}[Main Asymptotic Bound]\label{thm:main}
+The asymptotic edge Tur\'an density $\pi_e(Q_3)$ and $3$-cube edge-hitting density $c(Q_3) = 1 - \pi_e(Q_3)$ satisfy the exact rational inequalities
+\begin{equation}\label{eq:main}
+\begin{aligned}
+  \pi_e(Q_3) &\le \frac{214{,}987{,}249}{256{,}000{,}000} = 0.83979394140625 < \frac{21}{25}, \\
+  c(Q_3) &\ge \frac{41{,}012{,}751}{256{,}000{,}000} = 0.16020605859375 > \frac{4}{25}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:main} raises the lower bound on $c(Q_3)$ by $+0.04368995$ ($+37.50\%$ relative over Offner~\cite{offner2009}) and closes $32.73\%$ of the remaining gap to the conjectured value $1/4$. Moreover, exact global-to-local SOS averaging gives an explicit non-asymptotic bound valid for every finite dimension $n \ge 4$.
+
+\begin{theorem}[All-$n$ Non-Asymptotic Envelope and Sharp Crossovers]\label{thm:envelope}
+For every integer $n \ge 4$,
+\begin{equation}\label{eq:envelope}
+\begin{aligned}
+  \frac{\ex_e(Q_n, Q_3)}{|E(Q_n)|} \le B_3^e(n) :=\; &\frac{214{,}987{,}249}{256{,}000{,}000}
+  + \frac{1}{160{,}000\,(n-1)}
+  + \frac{9{,}476{,}633}{8{,}000{,}000\,(n-2)} \\
+  &+ \frac{16{,}729{,}041}{16{,}000{,}000\,(n-3)}
+  + \frac{285{,}797}{4{,}000{,}000\,(n-2)(n-3)}.
+\end{aligned}
+\end{equation}
+Consequently, $B_3^e(n)$ strictly beats:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt,label=(\roman*)]
+  \item exact $Q_4$-averaging ($29/32 = 0.90625$) for all $n \ge 37$ (sharp at $n = 36$);
+  \item exact $Q_5$-averaging ($9/10 = 0.90000$) for all $n \ge 40$ (sharp at $n = 39$);
+  \item exact $Q_6$-averaging ($85/96 \approx 0.88542$) for all $n \ge 52$ (sharp at $n = 51$);
+  \item Offner's 2009 asymptotic bound ($217{,}135/245{,}760 \approx 0.88348$) for all $n \ge 54$ (sharp at $n = 53$);
+  \item the threshold $21/25 = 0.84000$ for all $n \ge 10{,}826$ (sharp at $n = 10{,}825$).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Higher-Dimensional Edge-Hitting Projection and Exact Upper Bound]\label{cor:apps}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,label=(\roman*)]
+  \item \textbf{Edge-hitting projection:} For every $d \ge 2$, $c(Q_{d+1}) \ge \frac{1}{4} c(Q_d)$. In particular, Theorem~\ref{thm:main} implies
+  \[
+    c(Q_4) \ge \frac{1}{4}\,c(Q_3) \ge \frac{41{,}012{,}751}{1{,}024{,}000{,}000} = 0.0400515146484375 > \frac{1}{25},
+  \]
+  exceeding both $Q_4$-averaging ($1/32 = 0.03125$) and the general Alon--Krech--Szab\'o scale $\log_2(5)/64 \approx 0.03628$.
+  \item \textbf{All-$n$ $4$-polychromatic upper bound:} For every $n \ge 3$, the color class $(0,1)$ of $\chi(v,i) := (|v| \bmod 2,\, \sum_{j < i} v_j \bmod 2)$ on lower endpoints $v$ ($v_i = 0$) hits every $Q_3$ in $Q_n$ and has exact cardinality $(n-2)2^{n-3} = \frac{n-2}{4n}|E(Q_n)| < \frac{1}{4}|E(Q_n)|$.
+\end{enumerate}
+\end{corollary}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/edge_q3_bounds.pdf}
+  \caption{(a)~Historical progression of lower bounds on $c(Q_3) = 1 - \pi_e(Q_3)$ toward the Alon--Krech--Szab\'o (2007) conjecture $1/4$, showing both the full $143$-orbit $Q_3$ edge SDP ($0.1471$) and our exact $Q_4$ active-support dichotomy ($0.1602 > 4/25$). (b)~The explicit all-$n$ non-asymptotic envelope $B_3^e(n)$ from Theorem~\ref{thm:envelope}, crossing Offner's 2009 asymptotic bound already at $n = 54$ and $21/25 = 0.84$ at $n = 10{,}826$.}
+  \label{fig:bounds}
+\end{figure}
+
+\section{Small-Cube Benchmarks, Polychromatic Coloring, and Projection}\label{sec:prelim}
+
+\begin{proposition}[Exact $Q_4$ and $Q_5$ Witnesses and All-$n$ $4$-Coloring]\label{prop:witnesses}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,label=(\roman*)]
+  \item In $Q_4$ ($32$ edges, $8$ copies of $Q_3$), the $3$-edge set $\{(0,2),(5,13),(14,15)\}$ intersects every $Q_3$, confirming $c(Q_3,4) \le 3$ (and equality holds since every edge lies in $3$ of the $8$ facets, so $2$ edges cover at most $6 < 8$ facets).
+  \item In $Q_5$ ($80$ edges, $40$ copies of $Q_3$), the $8$-edge set $\{(1,17),\allowbreak(3,7),\allowbreak(6,22),\allowbreak(8,10),\allowbreak(12,13),\allowbreak(16,20),\allowbreak(26,27),\allowbreak(29,31)\}$ intersects every $Q_3$, certifying $c(Q_3,5) \le 8$ (matching the exact benchmark $c(Q_3,5) = 8$).
+  \item For every $n \ge 3$, define $H_{(0,1)}(n) := \{(v, v \oplus e_i) : v_i = 0,\; |v| \equiv 0 \pmod 2,\allowbreak\; \sum_{j<i} v_j \equiv 1 \pmod 2\}$. Then $H_{(0,1)}(n)$ hits every $Q_3$ in $Q_n$ and $|H_{(0,1)}(n)| = (n-2)2^{n-3}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(i) and~(ii) are finite checks formally certified in Lean~4.31.0 (\texttt{witnessQ4\_Q3\_free}, \texttt{witnessQ5\_Q3\_free}). For~(iii), let $C \cong Q_3$ have base vertex $u$ ($u_a = u_b = u_c = 0$) along ordered coordinates $a < b < c$. Flipping coordinate~$a$ changes both $|v| \bmod 2$ and $\sum_{j<b} v_j \bmod 2$ (since $a < b$), whereas flipping coordinate~$c$ changes $|v| \bmod 2$ while fixing $\sum_{j<b} v_j \bmod 2$ (since $b < c$). Hence among the four choices $v \in \{u,\, u \oplus e_a,\, u \oplus e_c,\, u \oplus e_a \oplus e_c\}$, all satisfying $v_b = 0$, the pair $(|v| \bmod 2,\, \sum_{j<b} v_j \bmod 2)$ takes all four values in $\mathbb{Z}_2^2$, so exactly one direction-$b$ edge of $C$ lies in $H_{(0,1)}(n)$. For the cardinality: coordinates $i = 0$ (empty prefix sum~$0$) and $i = n-1$ (prefix sum equals $|v| \equiv 0$) contribute $0$ edges, whereas each of the $n-2$ middle coordinates $1 \le i \le n-2$ has non-empty prefix and suffix, making $(|v| \bmod 2,\, \sum_{j<i} v_j \bmod 2)$ uniform on $\{0,1\}^2$ and contributing $2^{n-1}/4 = 2^{n-3}$ edges.
+\end{proof}
+
+\begin{proposition}[Edge-Hitting Projection Lemma]\label{prop:proj}
+For all integers $n \ge d \ge 2$, if $H \subseteq E(Q_{n+1})$ intersects every copy of $Q_{d+1}$ in $Q_{n+1}$, then there exists a coordinate $i \in \{0,\dots,n\}$ and a $Q_d$-hitting set $H_{\mathrm{proj}}(i) \subseteq E(Q_n)$ satisfying $|H_{\mathrm{proj}}(i)|/|E(Q_n)| \le 4\,|H|/|E(Q_{n+1})|$. Consequently, $c(Q_{d+1}) \ge \frac{1}{4} c(Q_d)$.
+\end{proposition}
+
+\begin{proof}
+For each coordinate $i \in \{0,\dots,n\}$, partition $H$ into $H_i^{(0)}$ ($x_i = 0$), $H_i^{(1)}$ ($x_i = 1$), and crossing edges $S_i$ in direction~$i$ (identified with their endpoint in $Q_n$). Define $H_{\mathrm{proj}}(i) \subseteq E(Q_n)$ as the union of the projections of $H_i^{(0)}$ and $H_i^{(1)}$ together with all $n$ edges of $Q_n$ incident to each vertex $v \in S_i$. Any copy $C \cong Q_d$ in $Q_n$ lifts to $C \times \{0,1\} \cong Q_{d+1}$ in $Q_{n+1}$, which meets $H$ either in $H_i^{(0)} \cup H_i^{(1)}$ (projecting to an edge of $C$) or in a crossing edge at some $v \in V(C)$ (all $d \ge 1$ edges of $C$ incident to $v$ lie in $H_{\mathrm{proj}}(i)$). Summing $|H_{\mathrm{proj}}(i)| \le |H_i^{(0)}| + |H_i^{(1)}| + n|S_i|$ over $i = 0,\dots,n$ yields $\sum_{i=0}^n |H_{\mathrm{proj}}(i)| \le n|H| + n|H| = 2n|H|$ because every edge of $H$ crosses exactly $1$ direction and lies parallel to $n$ directions. By averaging, some $i$ has $|H_{\mathrm{proj}}(i)| \le \frac{2n}{n+1}|H|$, and dividing by $|E(Q_n)| = n 2^{n-1} = \frac{n}{2(n+1)}|E(Q_{n+1})|$ gives $|H_{\mathrm{proj}}(i)|/|E(Q_n)| \le 4\,|H|/|E(Q_{n+1})|$.
+\end{proof}
+
+\section{The \texorpdfstring{$Q_3$}{Q3} Edge Flag Algebra and Active-Support \texorpdfstring{$Q_4$}{Q4} Dichotomy}\label{sec:flag}
+
+The symmetry group $B_d$ of $Q_d$ has order $2^d d!$ ($|B_2| = 8$, $|B_3| = 48$, $|B_4| = 384$). By Burnside's Lemma (independently certified in our secondary verifier), the $2^{12} = 4{,}096$ edge subgraphs of $Q_3$ partition into $144$ $B_3$-orbits—namely $143$ $Q_3$-free orbits plus the full $Q_3$—and the $2^4 = 16$ edge subgraphs of $Q_2$ partition into $6$ $B_2$-types (canonical masks $\{0, 1, 3, 5, 7, 15\}$).
+
+\subsection{Stage 1: Pure \texorpdfstring{$Q_3$}{Q3} Edge Flag Algebra}
+Within $Q_3$, two valid Razborov~\cite{razborov2007} flag-algebra products live inside a single $3$-cube:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{$(0,1)$ flags ($2$-flag block $Q_{01} \succeq 0$):} Rooted at a vertex $Q_0$, each incident edge $Q_1$ has state $0$ or $1$; pairs of orthogonal edges span a $Q_2 \subset Q_3$.
+  \item \textbf{$(1,2)$ flags (two $8$-flag blocks $Q_{12}^{(0)}, Q_{12}^{(1)} \succeq 0$):} Rooted at an oriented edge $Q_1$ of state $t \in \{0,1\}$, a $Q_2$-extension specifies the remaining $3$ edges ($2^3 = 8$ flags); two extensions sharing $Q_1$ span a $Q_3$.
+\end{enumerate}
+Solving this $143$-orbit SDP alone already proves $\pi_e(Q_3) \le 0.85288503$ ($c(Q_3) \ge 0.14711497$), immediately improving Offner's 2009 bound by $+26.26\%$. Crucially, the dual exhibits a sharp spectral gap: outside the $18$ tightest $Q_3$-edge orbits $\mathcal{A}$ (spanning only $371$ of $4{,}095$ labeled $Q_3$-free masks, i.e., $9.06\%$), the $Q_3$-functional drops steeply, enabling an exact lift to $Q_4$.
+
+\subsection{Stage 2: Exact Three-Way \texorpdfstring{$Q_4$}{Q4} Dichotomy and Cauchy--Schwarz Domination}
+A $4$-cube $Q_4$ has $32$ edges, $8$ facets isomorphic to $Q_3$ (organized as $4$ opposite pairs, with $24$ unordered adjacent pairs sharing a $Q_2$-face), and $48$ unordered pairs of orthogonal $Q_2$-faces sharing a single vertex. Because $2^{32} \approx 4.29 \times 10^9$ precludes unfiltered enumeration, we combine two $Q_4$-level PSD blocks:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Full all-irrep $\Stab_{B_2}(\sigma)$-symmetrized $(2,3)$ blocks ($6$ blocks, $142$ flags total):} For each canonical $Q_2$-edge type $\sigma \in \{0, 1, 3, 5, 7, 15\}$, we retain all labeled $Q_3$-extensions of $\sigma$ whose underlying $Q_3$-orbit belongs to the active set $\mathcal{A}$ (block dimensions $9, 9, 7, 16, 49, 52$, sum $142$). Crucially, rather than quotienting to the trivial irrep of $\Stab_{B_2}(\sigma)$ (which discards $40$ of $52$ dimensions on the full $4$-edge face $\sigma = 15$ and plateaus at $0.8463$), we average the full Gram matrix over $\Stab_{B_2}(\sigma)$:
+  \[
+    \overline{Q}_{23}^{(\sigma)} := \frac{1}{|\Stab_{B_2}(\sigma)|} \sum_{g \in \Stab_{B_2}(\sigma)} P_g\, Q_{23}^{(\sigma)}\, P_g^\top.
+  \]
+  Because $\overline{Q}_{23}^{(\sigma)}$ is supported strictly on $\mathcal{A} \times \mathcal{A}$, it vanishes identically on any $Q_4$ lacking an adjacent pair of $\mathcal{A}$-facets.
+  \item \textbf{Unordered $10$-flag $(0,2)$ block ($Q_{02} \succeq 0$):} Rooted at a vertex $v$, an unordered $Q_2$-face has $16$ edge colorings collapsing under axis swap to $10$ flags. Pairs of orthogonal $Q_2$-faces at $v$ span $Q_4$ ($48$ unordered pairs per $Q_4$). Although $Q_{02}$ does not vanish off-support, every PSD matrix $Q = L L^\top$ satisfies the elementary Cauchy--Schwarz diagonal domination lemma (formally proved in Lean~4.31.0 as \texttt{psd\_entry\_le\_max\_diag}):
+  \begin{lemma}[Cauchy--Schwarz PSD Diagonal Domination]\label{lem:cs}
+  For any real or integer matrix $L$ and $Q = L L^\top$, every entry satisfies $2 Q_{ij} \le Q_{ii} + Q_{jj} \le 2 \max_r Q_{rr}$, hence $Q_{ij} \le \max_r Q_{rr}$.
+  \end{lemma}
+  Consequently, on any $Q_4$ where $(0,2)$ is not explicitly evaluated, its average contribution over all $48$ pairs is unconditionally bounded above by $\max_{0 \le r < 10} Q_{02}[r,r]$.
+\end{enumerate}
+
+For any $Q_3$-free edge subgraph $W \subseteq E(Q_4)$, its $8$ $Q_3$-facets partition exhaustively into three mutually exclusive cases (formalized in Lean~4.31.0 as \texttt{three\_way\_Q4\_dichotomy}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Case~1 ($\ge 1$ adjacent $\mathcal{A}$-pair):} Up to $B_4$-symmetry, facets $x_3 = 0$ and $x_2 = 0$ lie in $\mathcal{A}$ and share a canonical $Q_2$-face $\sigma$. Under $\Stab_{B_2}(\sigma) \times \mathbb{Z}_2$, all pairs reduce to exactly $991$ canonical pairs. Each pair fixes $20$ of the $32$ edges of $Q_4$, leaving $12$ free edges ($2^{12} = 4{,}096$ completions). Across all $991 \times 4{,}096 = 4{,}059{,}136$ completions, exactly $4{,}035{,}983$ are $Q_3$-free on the remaining $6$ facets; we evaluate the full exact integer functional $F_4(W)$ (including all $8$ facets, $24$ adjacent pairs, and $48$ orthogonal $Q_2$ pairs) on every one of them.
+  \item \textbf{Case~2b ($0$ adjacent $\mathcal{A}$-pairs, $2$ opposite $\mathcal{A}$-facets):} Up to $B_4$-symmetry, facets $x_0 = 0$ and $x_0 = 1$ lie in $\mathcal{A}$ while all $6$ side facets lie outside $\mathcal{A}$. Modulo $B_3 \times \mathbb{Z}_2$, this yields $1{,}684$ canonical opposite pairs fixing $24$ edges and leaving $8$ crossing edges ($2^8 = 256$ completions each). Filtering out side facets that are full $Q_3$ or belong to $\mathcal{A}$ yields exactly $126{,}812$ valid representatives (collapsing to $108{,}353$ facet-orbit profiles). Here the $(2,3)$ contribution is identically $0$, and $(0,2)$ is upper-bounded by $\max_r Q_{02}[r,r]$ via Lemma~\ref{lem:cs}.
+  \item \textbf{Case~2a ($|\mathcal{F}_{\mathcal{A}}(W)| \le 1$):} At most $1$ facet lies in $\mathcal{A}$ and at least $7$ lie in $\overline{\mathcal{A}}$, with $(2,3) = 0$ and $(0,2) \le \max_r Q_{02}[r,r]$. Thus $F_4(W)$ is bounded by the two linear inequalities $\max(\frac{1}{8}M_{\mathcal{A}} + \frac{7}{8}M_{\overline{\mathcal{A}}},\, M_{\overline{\mathcal{A}}}) + \max_r Q_{02}[r,r]$.
+\end{itemize}
+
+\section{Exact Integer Certificate and Proof of Theorem~\ref{thm:main}}\label{sec:cert}
+
+Solving the cutting-plane SDP over Cases~1, 2b, and 2a converges to $0.839735$ ($4{,}454$ Case-1 cuts, $105$ Case-2b cuts). We round the Cholesky factors of $Q_{01}, Q_{12}^{(0)}, Q_{12}^{(1)}, Q_{02}$, and the six $Q_{23}^{(\sigma)}$ to exact integers at scale $S = 4{,}000$, ensuring every Gram matrix $Q = L L^\top$ is PSD by construction (ranks: $L_{01} \in \mathbb{Z}^{2\times 1}$, $L_{12}^{(0)} \in \mathbb{Z}^{8\times 6}$, $L_{12}^{(1)} \in \mathbb{Z}^{8\times 4}$, $L_{02} \in \mathbb{Z}^{10\times 4}$, and $L_{23}^{(\sigma)}$ of ranks $8, 8, 7, 11, 38, 32$; total certificate size $14{,}028$~bytes).
+
+Because $|B_3| = 48$ and $|\Stab_{B_2}(\sigma)| \in \{2, 4, 8\}$ divides $16$, every term of $Q_3$ and $Q_4$ clears to exact integer denominators $\mathrm{DEN}_3 := 48 S^2 = 768{,}000{,}000$ and $\mathrm{DEN}_4 := 384 S^2 = 6{,}144{,}000{,}000$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item Each $Q_3$-orbit $o$ has exact integer score $f_3(o) \in \mathbb{Z}$ (with $4 e(o) S^2$ for edge density plus the $48$-element $B_3$-sums of $Q_{12}$ and $Q_{01}$), giving $Q_4$ facet sum $\sum_{j=1}^8 f_3(o_j) / \mathrm{DEN}_4$.
+  \item Each $(2,3)$ block uses exact integer multiplier $m_\sigma := 16/|\Stab_{B_2}(\sigma)| \in \{2,4,8\}$, so $\widetilde{Q}_{23}^{(\sigma)} := m_\sigma \sum_{g \in \Stab_{B_2}(\sigma)} P_g Q_{23}^{(\sigma)} P_g^\top$ contributes $\sum_{p=1}^{24} \widetilde{Q}_{23}^{(\sigma_p)} / \mathrm{DEN}_4$.
+  \item The $48$ unordered $(0,2)$ pairs contribute $8 \sum_{q=1}^{48} Q_{02}[g_q^{(1)}, g_q^{(2)}] / \mathrm{DEN}_4$, bounded on Cases~2a and~2b by $384\, d_{02}^{\max} / \mathrm{DEN}_4$ where $d_{02}^{\max} := \max_r Q_{02}[r,r] = 571{,}594$.
+\end{itemize}
+
+Exhaustive zero-float evaluation across all three cases (Table~\ref{tab:cases}) yields exact integer maxima:
+\begin{align*}
+  \max_{\text{Case 1}} F_4(W) &= 5{,}159{,}693{,}976, &
+  \max_{\text{Case 2b}} F_4(W) &= 5{,}102{,}664{,}064, &
+  \max_{\text{Case 2a}} F_4(W) &= 5{,}159{,}556{,}506.
+\end{align*}
+Dividing the global maximum $5{,}159{,}693{,}976$ by $\mathrm{DEN}_4 = 6{,}144{,}000{,}000$ reduces by $\gcd = 24$ to $\pi_e(Q_3) \le 214{,}987{,}249 / 256{,}000{,}000 < 21/25$ and $c(Q_3) \ge 41{,}012{,}751 / 256{,}000{,}000 > 4/25$, proving Theorem~\ref{thm:main}.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Exact integer maxima across the three-way $Q_4$ active-support dichotomy ($\mathrm{DEN}_4 = 6{,}144{,}000{,}000$).}
+  \label{tab:cases}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Dichotomy Branch & Scope / Exhaustive Count & Exact Integer Max & Rational Value \\
+    \midrule
+    Case~1 ($\ge 1$ adj.\ $\mathcal{A}$-pair) & $991$ pairs, $4{,}035{,}983$ valid $Q_4$s & $5{,}159{,}693{,}976$ & $0.8397939414\dots$ \\
+    Case~2b ($2$ opp.\ $\mathcal{A}$-facets) & $1{,}684$ pairs, $126{,}812$ valid reps & $5{,}102{,}664{,}064$ & $0.8305117292\dots$ \\
+    Case~2a ($|\mathcal{F}_{\mathcal{A}}(W)| \le 1$) & $2$ linear bounds ($d_{02}^{\max}=571{,}594$) & $5{,}159{,}556{,}506$ & $0.8397715667\dots$ \\
+    \midrule
+    \textbf{Global bound $\tau_3^e$} & \textbf{All $Q_3$-free $W \subseteq E(Q_4)$} & $\mathbf{5{,}159{,}693{,}976}$ & $\mathbf{214{,}987{,}249 / 256{,}000{,}000}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Non-Asymptotic Global-to-Local SOS Identity and Proof of Theorem~\ref{thm:envelope}}\label{sec:envelope}
+
+For any $n \ge 4$ and any $Q_3$-free subgraph $G \subseteq E(Q_n)$ of edge density $\rho(G) = |G|/|E(Q_n)|$, summing the global non-negative quadratic forms of $Q_{01}$ (over all $2^n$ vertices and $n$ incident edges), $Q_{12}^{(t)}$ (over all $n 2^n$ oriented edges and $n-1$ orthogonal directions), $Q_{02}$ (over all $2^n$ vertices and $\binom{n}{2}$ unordered $Q_2$-faces), and $\overline{Q}_{23}^{(\sigma)}$ (over all $\binom{n}{2} 2^{n-2}$ $Q_2$-faces and $n-2$ extending directions) and separating disjoint flag pairs from overlapping/diagonal pairs yields the exact global-to-local SOS identity
+\begin{equation}\label{eq:exact-id}
+  \rho(G) + G_{01} + G_{12} + G_{02} + G_{23}
+  = \mathbb{E}_{W \in Q_4(Q_n)}\!\left[\frac{F_4(W)}{\mathrm{DEN}_4}\right]
+  + E_{01}^{\mathrm{diag}} + E_{12}^{\mathrm{diag}} + E_{23}^{\mathrm{diag}} + E_{02}^{\mathrm{ov1}} + E_{02}^{\mathrm{diag}},
+\end{equation}
+where $G_{01}, G_{12}, G_{02}, G_{23} \ge 0$. We verify~\eqref{eq:exact-id} verbatim with exact \texttt{Fraction} equality ($\mathrm{LHS} - \mathrm{RHS} = 0$) on three concrete $Q_3$-free subgraphs: the optimal $Q_4$ witness ($29/32$ edges), the optimal $Q_5$ witness ($72/80$ edges), and an asymmetric $Q_5$ subgraph ($69/80$ edges).
+
+Bounding each residual term uniformly over all flag states yields exact integer diagonal maxima (using Lemma~\ref{lem:cs} for the overlap-$1$ $(0,2)$ pairs, whose multiplicity ratio to disjoint pairs is $[n(n-1)(n-2)]/[\binom{n}{2}\binom{n-2}{2}] = 4/(n-3)$, and $2/((n-2)(n-3))$ for diagonal $(0,2)$ pairs):
+\begin{align*}
+  d_{01}^{\max} &= 100 \;\implies\; C_{01} = \frac{1}{160{,}000}, \\
+  d_{12}^{\max} &= 18{,}953{,}266 \;\implies\; C_{12} = \frac{9{,}476{,}633}{8{,}000{,}000}, \\
+  d_{23}^{\max} &= 231{,}082{,}640 \;\implies\; C_{23} = \frac{2{,}888{,}533}{3{,}200{,}000}, \\
+  d_{02}^{\max} &= 571{,}594 \;\implies\; C_{02}^{\mathrm{ov1}} = \frac{285{,}797}{2{,}000{,}000},\quad C_{02}^{\mathrm{diag}} = \frac{285{,}797}{4{,}000{,}000}.
+\end{align*}
+Combining $C_{23} + C_{02}^{\mathrm{ov1}} = 16{,}729{,}041 / 16{,}000{,}000$ with $\mathbb{E}[F_4(W)/\mathrm{DEN}_4] \le \tau_3^e$ proves~\eqref{eq:envelope}. Clearing the positive denominator $Q \cdot 256{,}000{,}000\,(n-1)(n-2)(n-3)$ and shifting $n = n_0 + m$ ($m \ge 0$) transforms each domination $B_3^e(n) < P/Q$ into a cubic $c_3 m^3 + c_2 m^2 + c_1 m + c_0 > 0$ with all four coefficients strictly positive; all five all-$n$ dominations and their sharpness at $n_0 - 1$ are formally verified in Lean~4.31.0 (\texttt{DichotomyAndEnvelope.lean}).
+
+\section{Independent Verification Architecture and Scope Delineation}\label{sec:verify}
+
+All code, certificates, and formal proofs are archived under the MIT license at \url{https://github.com/lluiseriksson/hypercube-edge-q3} with automated Ubuntu GitHub Actions CI. We delineate the exact scope of each verification layer:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Primary zero-float verifier (\texttt{verify\_zero\_float.py}, 6/6 checks, $\sim 30$\,s):} Runs a strict self-AST audit rejecting any \texttt{float}/\texttt{complex} literal, forbidden builtins, non-whitelisted imports, and arithmetic \texttt{/} operators; enumerates all $143$ $Q_3$-free edge orbits and $6$ $Q_2$-types; reconstructs exact integer PSD blocks $L L^\top$; exhaustively audits Case~2a, Case~2b ($1{,}684$ pairs, $126{,}812$ reps), and Case~1 ($991$ pairs, $4{,}035{,}983$ valid $Q_4$s via $6{+}6$-bit split LUTs); and checks all finite-$n$ maxima, all five sharp crossovers, and the $Q_4$/$Q_5$ and AKS witnesses.
+  \item \textbf{Secondary cross-verifier (\texttt{verify\_cross\_and\_invariance.py}, 5/5 checks, $\sim 0.1$\,s):} Performs a dual AST audit of both scripts; certifies orbit counts via Burnside's Lemma ($144$, $6$); proves exact $\Stab_{B_2}(\sigma)$-invariance of all $6$ $(2,3)$ blocks and swap invariance of $(0,2)$; verifies verbatim exact \texttt{Fraction} equality $\mathrm{LHS} = \mathrm{RHS}$ in~\eqref{eq:exact-id} and per-term residual bounds on $Q_4$ ($29/32$), $Q_5$ ($72/80$), and asymmetric $Q_5$ ($69/80$); and cross-checks all corollaries.
+  \item \textbf{Zero-dependency Lean~4.31.0 formalization (\texttt{lean/}, \texttt{0 sorry}, standard axioms only):} Formally proves all rational comparisons (\texttt{pi3e\_\allowbreak lt\_\allowbreak twentyone\_\allowbreak twentyfifths}, \texttt{c3\_\allowbreak gt\_\allowbreak four\_\allowbreak twentyfifths}, \texttt{c3\_\allowbreak beats\_\allowbreak offner\_\allowbreak 2009}), Lemma~\ref{lem:cs} (\texttt{psd\_\allowbreak entry\_\allowbreak le\_\allowbreak max\_\allowbreak diag}), the projection density factor (\texttt{edge\_\allowbreak proj\_\allowbreak density\_\allowbreak factor}), exact $Q_4$/$Q_5$ witnesses (\texttt{witnessQ4\_\allowbreak Q3\_\allowbreak free} with empty axiom set, \texttt{witnessQ5\_\allowbreak Q3\_\allowbreak free}), the all-$n$ Alon--Krech--Szab\'o $4$-coloring hitting theorem (\texttt{aks\_\allowbreak coloring\_\allowbreak hits\_\allowbreak every\_\allowbreak Q3}), three-way $Q_4$ dichotomy exhaustiveness (\texttt{three\_\allowbreak way\_\allowbreak Q4\_\allowbreak dichotomy}), and all five all-$n$ envelope dominations plus sharpness at $n_0 - 1$. Exhaustive evaluation of the $4{,}035{,}983$ Case-1 and $126{,}812$ Case-2b representatives is performed by the dual AST-audited zero-float Python verifiers rather than inside the Lean kernel.
+\end{enumerate}
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Closing the Alon--Krech--Szab\'o $c(Q_3) = 1/4$ gap ($0.160206 \le c(Q_3) \le 0.250000$):} Can an active-support $Q_5$ edge dichotomy (or augmenting $Q_4$ with larger active support $|\mathcal{A}| \ge 23$ and exact $(0,2)$ evaluation on Case~2b) push $c(Q_3)$ past $1/5 = 0.20$, or is $c(Q_3)$ strictly smaller than $1/4$?
+  \item \textbf{Direct flag-algebra lower bounds for $c(Q_4)$:} Proposition~\ref{prop:proj} yields $c(Q_4) \ge \frac{1}{4} c(Q_3) > 1/25 = 0.04$. Can a direct $Q_4$/$Q_5$ edge flag algebra push $c(Q_4)$ past $1/20 = 0.05$ toward Alon--Krech--Szab\'o's upper bound $1/6$?
+  \item \textbf{Sharpening the edge-hitting projection factor:} Can the factor $1/4$ in Proposition~\ref{prop:proj} ($c(Q_{d+1}) \ge \frac{1}{4} c(Q_d)$) be improved to $1/2$ (matching the vertex-hitting projection $\gamma_{d+1} \ge \frac{1}{2}\gamma_d$), which would immediately raise $c(Q_4) > 2/25 = 0.08$?
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

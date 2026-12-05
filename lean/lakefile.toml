@@ -1,0 +1,10 @@
+name = "hypercube-edge-q3"
+version = "1.0.0"
+defaultTargets = ["HypercubeEdgeQ3", "hypercube-edge-q3"]
+
+[[lean_lib]]
+name = "HypercubeEdgeQ3"
+
+[[lean_exe]]
+name = "hypercube-edge-q3"
+root = "Main"
