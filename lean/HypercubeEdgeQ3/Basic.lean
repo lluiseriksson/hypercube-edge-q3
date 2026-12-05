@@ -19,19 +19,21 @@ theorem pi3e_lt_twentyone_twentyfifths : pi3eNum * 25 < 21 * pi3eDen := by
 theorem c3_gt_four_twentyfifths : c3Num * 25 > 4 * pi3eDen := by
   decide
 
-theorem c3_beats_offner_2009 : c3Num * 245760 > 28625 * pi3eDen := by
+theorem c3_beats_offner_2009 : c3Num * 245760 > 28635 * pi3eDen := by
   decide
 
 theorem c3_rel_gain_over_37_49_pct :
-    (c3Num * 245760 - 28625 * pi3eDen) * 10000 > 3749 * (28625 * pi3eDen) := by
+    (c3Num * 245760 - 28635 * pi3eDen) * 10000 > 3749 * (28635 * pi3eDen) := by
   decide
 
 theorem c3_gap_closure_over_32_72_pct :
-    (c3Num * 245760 - 28625 * pi3eDen) * 10000 >
-      3272 * ((245760 - 4 * 28625) * (pi3eDen / 4)) := by
+    (c3Num * 245760 - 28635 * pi3eDen) * 10000 >
+      3272 * ((245760 - 4 * 28635) * (pi3eDen / 4)) := by
   decide
 
-theorem c4_proj_gt_one_twentyfifth : c3Num * 25 > 4 * pi3eDen := by
+def c4Den : Nat := 4 * pi3eDen
+
+theorem c4_proj_gt_one_twentyfifth : c3Num * 25 > 1 * c4Den := by
   decide
 
 /-!

@@ -163,12 +163,12 @@ theorem envelope_dominates_q6_all_n (n : Int) (hn : 52 ≤ n) :
 
 theorem envelope_q6_sharp_51 : targetNum 85 51 ≤ 96 * envNum 51 := by decide
 
--- 4. Beats Offner's 2009 asymptotic bound (217135/245760) for all n >= 54 (sharp at n = 53)
+-- 4. Beats Offner's 2009 asymptotic bound (217125/245760 = 14475/16384) for all n >= 54 (sharp at n = 53)
 theorem envelope_dominates_offner_all_n (n : Int) (hn : 54 ≤ n) :
-    245760 * envNum n < targetNum 217135 n :=
-  dominate_of_shift 217135 245760 54 n hn (by decide) (by decide) (by decide) (by decide)
+    245760 * envNum n < targetNum 217125 n :=
+  dominate_of_shift 217125 245760 54 n hn (by decide) (by decide) (by decide) (by decide)
 
-theorem envelope_offner_sharp_53 : targetNum 217135 53 ≤ 245760 * envNum 53 := by decide
+theorem envelope_offner_sharp_53 : targetNum 217125 53 ≤ 245760 * envNum 53 := by decide
 
 -- 5. Beats 21/25 = 0.84 for all n >= 10,826 (sharp at n = 10,825)
 theorem envelope_dominates_21_25_all_n (n : Int) (hn : 10826 ≤ n) :

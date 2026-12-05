@@ -5,7 +5,7 @@ Verifies 6 independent checks in exact arbitrary-precision integer and Fraction 
   [2] Exhaustive B_3 orbit enumeration (143 Q_3-free edge orbits) & Q_2 type enumeration (6 types).
   [3] Exact integer PSD Gram reconstruction Q = L L^T & Stab_{B_2}(t)-symmetrized (2,3) blocks.
   [4] Exact three-way Q_4 dichotomy: Case 2a (linear), Case 2b (1,684 opposite pairs, 126,812 reps),
-      and Case 1 (991 canonical adjacent pairs, 4,059,136 completions -> 4,033,397 valid Q_3-free Q_4s)
+      and Case 1 (991 canonical adjacent pairs, 4,059,136 completions -> 4,035,983 valid Q_3-free Q_4s)
       using Cauchy-Schwarz PSD diagonal domination on (0,2).
   [5] Exact finite-n residual maxima (d01, d12, d23, d02) & 5 sharp crossovers (37, 40, 52, 54, 10826).
   [6] Exact Q_4 (3-edge hit, 29/32) and Q_5 (8-edge hit, 72/80) Q_3-free witnesses & AKS 4-coloring.
@@ -48,6 +48,20 @@ def ast_audit(path: pathlib.Path) -> None:
                 raise AssertionError(f"Disallowed '/' operator in {path.name}:{node.lineno}")
 
 
+def assert_no_json_floats(obj) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            assert_no_json_floats(k)
+            assert_no_json_floats(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            assert_no_json_floats(v)
+    elif isinstance(obj, (bool, int, str)) or obj is None:
+        return
+    else:
+        raise AssertionError(f"Non-integer/string JSON value of type {type(obj).__name__}")
+
+
 def mat_mul_T(L):
     n = len(L)
     r = len(L[0]) if n else 0
@@ -65,6 +79,7 @@ def main() -> None:
 
     cert_path = repo / "certs" / "cert_edge_q3.json"
     cert = json.loads(cert_path.read_text(encoding="utf-8"))
+    assert_no_json_floats(cert)
     S = cert["scale_S"]
     DEN3 = cert["DEN3"]
     DEN4 = cert["DEN4"]
@@ -555,7 +570,7 @@ def main() -> None:
         ("Q_4 avg (29/32)", Fraction(29, 32), 37),
         ("Q_5 avg (9/10)", Fraction(9, 10), 40),
         ("Q_6 avg (85/96)", Fraction(85, 96), 52),
-        ("Offner 2009 (217135/245760)", Fraction(217135, 245760), 54),
+        ("Offner 2009 (217125/245760 = 14475/16384)", Fraction(217125, 245760), 54),
         ("21/25 (0.84)", Fraction(21, 25), 10826),
     ]
     for name, target, n0 in expected_cross:

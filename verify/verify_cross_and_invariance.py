@@ -430,7 +430,7 @@ def main() -> None:
     # [5] Corollaries & shifted-cubic positivity
     pi_e = Fraction(cert["exact_numerator_DEN4"], DEN4)
     c_q3 = Fraction(1) - pi_e
-    offner_c = Fraction(28625, 245760)
+    offner_c = Fraction(28635, 245760)
     # Relative improvement over Offner 2009: (c_q3 - offner_c) / offner_c > 37.49%
     assert (c_q3 - offner_c) * 10000 > 3749 * offner_c
     # Gap closure to 1/4: (c_q3 - offner_c) / (1/4 - offner_c) > 32.72%
